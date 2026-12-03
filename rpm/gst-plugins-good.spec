@@ -83,7 +83,7 @@ plug-ins.
   -Drpicamsrc=disabled \
   -Dshout2=disabled \
   -Dtaglib=disabled \
-  -Dv4l2-probe=false \
+  -Dv4l2-probe=true \
   -Dv4l2-libv4l2=disabled \
   -Dvpx=enabled \
   -Dwavpack=disabled \
