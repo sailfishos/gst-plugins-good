@@ -14,6 +14,7 @@ Source:         %{name}-%{version}.tar.xz
 Patch0:         0001-Set-specific-media.role-for-pulsesink-probe.patch
 Patch1:         0002-qtmux-write-rotation-information-into-the-TKHD-matri.patch
 Patch2:         0003-qml-Fix-build-with-Qt-5.6.patch
+Patch3:         0004-qml-rewrap-the-GL-context-when-Qt-recreates-it.patch
 
 %define sonamever %(echo %{version} | cut -d '+' -f 1)
 
@@ -82,7 +83,7 @@ plug-ins.
   -Drpicamsrc=disabled \
   -Dshout2=disabled \
   -Dtaglib=disabled \
-  -Dv4l2-probe=false \
+  -Dv4l2-probe=true \
   -Dv4l2-libv4l2=disabled \
   -Dvpx=enabled \
   -Dwavpack=disabled \
