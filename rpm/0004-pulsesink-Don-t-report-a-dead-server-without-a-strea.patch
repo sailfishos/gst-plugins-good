@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?St=C3=A9phane=20COLIN?= <bigbob.fun@gmail.com>
+Date: Fri, 25 Dec 2026 01:09:13 +0100
+Subject: [PATCH] pulsesink: Don't report a dead server without a stream
+
+The ring buffer counts as acquired before its stream is created. Reading
+the clock at that moment posted "Disconnected: Bad state" and stopped
+playback, for example when switching between audio tracks with different
+sample formats.
+
+Minimal backport of the same check from upstream commit ca8c28a20537
+("pulse: improve resilience in races").
+---
+ subprojects/gst-plugins-good/ext/pulse/pulsesink.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/subprojects/gst-plugins-good/ext/pulse/pulsesink.c b/subprojects/gst-plugins-good/ext/pulse/pulsesink.c
+index 090914e77fdd9644b0df480672e2aaa275d18e4d..c15800deda599de4e8d3d06e673b40aedd2c7539 100644
+--- a/subprojects/gst-plugins-good/ext/pulse/pulsesink.c
++++ b/subprojects/gst-plugins-good/ext/pulse/pulsesink.c
+@@ -2013,6 +2013,13 @@ gst_pulsesink_get_time (GstClock * clock, GstAudioBaseSink * sink)
+   }
+ 
+   pa_threaded_mainloop_lock (mainloop);
++  if (!pbuf->stream) {
++    /* The ring buffer counts as acquired before its stream is created, and can
++     * be released before we get the lock: no time yet, but nothing is dead */
++    pa_threaded_mainloop_unlock (mainloop);
++    return GST_CLOCK_TIME_NONE;
++  }
++
+   if (gst_pulsering_is_dead (psink, pbuf, TRUE))
+     goto server_dead;
+ 
